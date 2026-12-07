@@ -268,6 +268,25 @@ wilcox_res <- wilcox.test(annotated_snps$avg_dxy_10kb, df_pixy_all$avg_dxy, alte
 cat("     dXY Trashold (Genomic Top 5%):", round(dxy_thresh_95, 5), "\n")
 cat("    Wilcoxon Test p-value (dXY Outliers > dXY Genome):", format.pval(wilcox_res$p.value, digits = 3), "\n")
 
+df_pixy_all <- df_pixy_all %>%
+  rowwise() %>%
+  mutate(mean_pi_all_pops = mean(c_across(starts_with("pi_")), na.rm = TRUE)) %>%
+  ungroup()
+
+wilcox_pi_focal <- wilcox.test(
+  df_pixy_all$pi_Lido_delle_Nazioni_J[df_pixy_all$is_outlier_window],
+  df_pixy_all$pi_Lido_delle_Nazioni_J[!df_pixy_all$is_outlier_window],
+  alternative = "two.sided"
+)
+cat("    Wilcoxon Test p-value (pi focal pop Outliers vs Genome):", format.pval(wilcox_pi_focal$p.value, digits = 3), "\n")
+
+wilcox_pi_all <- wilcox.test(
+  df_pixy_all$mean_pi_all_pops[df_pixy_all$is_outlier_window],
+  df_pixy_all$mean_pi_all_pops[!df_pixy_all$is_outlier_window],
+  alternative = "two.sided"
+)
+cat("    Wilcoxon Test p-value (mean pi all pops Outliers vs Genome):", format.pval(wilcox_pi_all$p.value, digits = 3), "\n")
+
 # ==============================================================================
 # G.6 Integrating eggNOG-mapper functional annotation 
 # ==============================================================================
